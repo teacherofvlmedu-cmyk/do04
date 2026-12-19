@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Практична робота ДО-04: Кутовий бланк листа в LibreOffice Writer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .doc-times {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-doc-block {
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Верхня панель посібника -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Назва курсу та практичної роботи -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              <i class="fa-solid fa-file-word"></i> Урок ДО-04 • Варіант А
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              ДСТУ 4163:2020
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              LibreOffice Writer (.ott)
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Покрокова інструкція створення кутового бланка листа в LibreOffice Writer
+          </h1>
+        </div>
+
+        <!-- Інтерактивний індикатор готовності шаблону (%) -->
+        <div class="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <div class="flex items-center gap-2.5 pr-3 border-r border-slate-200">
+            <div class="w-11 h-10 rounded-lg bg-blue-600 text-white flex flex-col items-center justify-center leading-none shadow-sm">
+              <span id="readinessPercent" class="text-sm font-extrabold">0%</span>
+            </div>
+            <div class="min-w-[140px]">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
+                <span>Готовність шаблону</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="readinessBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="toggleChecklistModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition shadow-sm cursor-pointer">
+              <i class="fa-solid fa-list-check"></i>
+              <span>Чекліст самоперевірки</span>
+            </button>
+            <button onclick="resetProgress()" title="Скинути прогрес і почати спочатку" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span>Оновити</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Навігаційна смуга кроків -->
+      <nav aria-label="Кроки виконання роботи" class="mt-3 pt-2.5 border-t border-slate-100 overflow-x-auto">
+        <ol id="stepNavList" class="flex items-center gap-2 min-w-max pb-1"></ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основний робочий простір: Ліворуч інструкція, Праворуч живий стан документа -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Ліва колонка: Детальна інструкція поточного кроку -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      <!-- Картка поточного кроку -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <!-- Шапка картки -->
+        <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white px-5 py-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="stepBadge" class="px-2.5 py-0.5 rounded-md bg-blue-500/30 border border-blue-400/40 text-blue-100 text-xs font-bold uppercase tracking-wider">
+              Крок 1 із 6
+            </span>
+            <span id="stepTagBadge" class="text-xs font-semibold text-amber-300">
+              Параметри сторінки
+            </span>
+          </div>
+          <h2 id="stepTitle" class="text-lg font-bold leading-snug">
+            Налаштування формату A4 та берегів сторінки
+          </h2>
+        </div>
+
+        <!-- Вміст інструкції -->
+        <div class="p-5 space-y-4">
+          <p id="stepSummary" class="text-sm text-slate-600 leading-relaxed"></p>
+
+          <!-- Команда меню LibreOffice Writer -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-compass text-blue-600"></i> Меню LibreOffice Writer
+            </div>
+            <div id="stepMenuPath" class="text-xs sm:text-sm font-mono font-semibold text-slate-800 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"></div>
+          </div>
+
+          <!-- Покрокові дії -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+              Що потрібно зробити:
+            </h3>
+            <ul id="stepActions" class="space-y-2.5 text-sm text-slate-700"></ul>
+          </div>
+
+          <!-- Блок завантаження логотипа IT-компанії (показується на Кроці 3) -->
+          <div id="logoDownloadContainer" class="hidden bg-sky-50/80 border border-sky-200 rounded-xl p-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-white border border-sky-200 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+                  <svg id="companyLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="44" height="44">
+                    <defs>
+                      <linearGradient id="viktoriaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#0F3D6E"/>
+                        <stop offset="100%" stop-color="#0284C7"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="6" y="6" width="108" height="108" rx="22" fill="url(#viktoriaGrad)"/>
+                    <path d="M32 36 L60 88 L88 36" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M47 36 L60 61 L73 36" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="60" cy="24" r="5" fill="#FACC15"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">Готова емблема ТОВ «ВІКТОРІЯ»</div>
+                  <div class="text-[11px] text-slate-600 leading-tight mt-0.5">
+                    Завантажте файл для вставки у LibreOffice Writer (висота ≤ 17 мм)
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="downloadLogoPNG()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-2xs cursor-pointer">
+                  <i class="fa-solid fa-download"></i> PNG
+                </button>
+                <button onclick="downloadLogoSVG()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-file-code"></i> SVG
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Блок копіювання зразка тексту (якщо передбачено на кроці) -->
+          <div id="sampleCopyContainer" class="hidden bg-blue-50/70 border border-blue-200 rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="sampleCopyTitle" class="text-xs font-bold text-blue-900">
+                Зразок тексту для вставки:
+              </span>
+              <button onclick="copySampleText()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer">
+                <i class="fa-regular fa-copy"></i>
+                <span id="copyBtnLabel">Скопіювати</span>
+              </button>
+            </div>
+            <pre id="sampleCopyText" class="text-xs doc-times bg-white border border-blue-200/80 rounded-lg p-2.5 text-slate-800 whitespace-pre-wrap leading-relaxed select-all"></pre>
+          </div>
+
+          <!-- Важлива підказка ДСТУ 4163:2020 -->
+          <div id="stepTipBox" class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
+            <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 text-base shrink-0"></i>
+            <div class="text-xs text-amber-950 leading-relaxed">
+              <span class="font-bold">Вимога ДСТУ 4163:2020:</span>
+              <span id="stepTipText"></span>
+            </div>
+          </div>
+
+          <!-- Кнопки навігації між кроками -->
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button id="prevBtn" onclick="changeStep(-1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Назад</span>
+            </button>
+
+            <button id="markStepDoneBtn" onclick="toggleCurrentStepCriterion()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold transition cursor-pointer">
+              <i class="fa-regular fa-square-check"></i>
+              <span>Крок виконано</span>
+            </button>
+
+            <button id="nextBtn" onclick="handleNextAction()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm cursor-pointer">
+              <span id="nextBtnLabel">Далі</span>
+              <i id="nextBtnIcon" class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Компактна панель прогресу виконання -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+            Контрольні етапи готовності шаблону
+          </h3>
+          <span id="criteriaProgressText" class="text-xs font-bold text-blue-600">0% (0 / 4 етапи)</span>
+        </div>
+        <div id="miniCriteriaList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- Права колонка: Інтерактивна ілюстрація стану шаблону в LibreOffice Writer -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <!-- Панель керування виглядом макета -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">
+            Стан документа на кроці <span id="previewStepNum">1</span>:
+            <span id="previewStateTitle" class="text-blue-700 font-extrabold">Налаштовані поля 30/10/20/20 мм</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="toggleGridBtn" onclick="toggleGridVisibility()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-sky-50 text-sky-800 border-sky-200">
+            <i class="fa-solid fa-border-all"></i>
+            <span id="gridBtnText">Границі таблиці: УВІМК</span>
+          </button>
+          <button id="togglePrintModeBtn" onclick="togglePrintMode()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            <i class="fa-solid fa-eye"></i>
+            <span id="printBtnText">Режим друку (PDF)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Імітація вікна LibreOffice Writer -->
+      <div class="bg-slate-200/90 rounded-2xl border border-slate-300 overflow-hidden shadow-sm">
+        <!-- Заголовок вікна програми -->
+        <div class="bg-slate-800 text-slate-200 px-4 py-2 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            </div>
+            <span id="windowFileName" class="font-mono text-slate-300 ml-2">Без імені 1 — LibreOffice Writer</span>
+          </div>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">Формат A4 (210 × 297 мм)</span>
+        </div>
+
+        <!-- Горизонтальна лінійка LibreOffice (в міліметрах робочої зони 0–170 мм) -->
+        <div class="bg-slate-100 border-b border-slate-300 px-3 sm:px-6 py-1.5 overflow-x-auto">
+          <div class="max-w-[650px] mx-auto flex items-center text-[10px] font-mono text-slate-500 select-none">
+            <div class="w-[14.3%] bg-slate-300/70 text-center py-0.5 rounded-l text-slate-600 font-semibold border-r border-slate-400" title="Ліве поле 30 мм">
+              30 мм
+            </div>
+            <div class="w-[80.9%] bg-white border-y border-slate-300 py-0.5 px-1 flex justify-between items-center relative">
+              <span>0</span>
+              <span class="text-blue-600 font-bold">73</span>
+              <span class="text-blue-600 font-bold">90</span>
+              <span>125</span>
+              <span>170 мм</span>
+            </div>
+            <div class="w-[4.8%] bg-slate-300/70 text-center py-0.5 rounded-r text-slate-600 font-semibold border-l border-slate-400" title="Праве поле 10 мм">
+              10
+            </div>
+          </div>
+        </div>
+
+        <!-- Робочий стіл із аркушем А4 -->
+        <div class="p-4 sm:p-6 overflow-x-auto">
+          <!-- Аркуш A4 (пропорція ширини 210 мм: 14.3% ліве поле + 80.9% робоча зона 170 мм + 4.8% праве поле) -->
+          <div id="a4Sheet" class="max-w-[650px] min-w-[520px] mx-auto bg-white shadow-lg border border-slate-300 relative transition-all duration-300" style="min-height: 760px;">
+
+            <!-- Верхнє поле 20 мм -->
+            <div id="marginTopBanner" class="h-11 bg-amber-50/60 border-b border-dashed border-amber-300 flex items-center justify-center text-[11px] font-mono text-amber-700 select-none transition-opacity">
+              <span>↑ Верхнє поле (берег): 20 мм ↑</span>
+            </div>
+
+            <!-- Середня частина: Ліве поле + Робоча зона + Праве поле -->
+            <div class="flex min-h-[670px]">
+              <!-- Ліве поле 30 мм (14.28% від 210 мм) -->
+              <div id="marginLeftCol" class="w-[14.28%] bg-rose-50/60 border-r border-dashed border-rose-300 flex flex-col items-center justify-center p-1 text-center select-none transition-opacity">
+                <span class="text-[10px] font-mono font-bold text-rose-700 [writing-mode:vertical-rl] rotate-180">
+                  Ліве поле: 30 мм (для підшивання)
+                </span>
+              </div>
+
+              <!-- Робоча зона 170 мм (80.95% від 210 мм) -->
+              <div class="w-[80.95%] p-0 flex flex-col justify-between relative">
+                <div>
+                  <!-- Крок 1: Підказка про порожній налаштований аркуш -->
+                  <div id="step1Placeholder" class="p-8 text-center my-12 border-2 border-dashed border-slate-200 rounded-xl mx-4">
+                    <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-lg">
+                      <i class="fa-solid fa-ruler-combined"></i>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-800 mb-1">Аркуш формату A4 налаштовано</h4>
+                    <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                      Робоча ширина сторінки становить <strong>170 мм</strong> (210 − 30 − 10 мм). Перейдіть до <strong>Кроку 2</strong>, щоб додати конструкційну сітку.
+                    </p>
+                  </div>
+
+                  <!-- Крок 2+: Конструкційна сітка (таблиця 73 / 19 / 78 мм) -->
+                  <div id="templateTableWrapper" class="hidden animate-doc-block">
+                    <!-- Індикатор розмірів стовпців -->
+                    <div id="tableDimensionsBar" class="flex text-[10px] font-mono text-sky-700 bg-sky-50/80 border-b border-sky-200 select-none">
+                      <div class="w-[42.94%] text-center py-0.5 border-r border-sky-200 font-bold">73 мм (7,3 см)</div>
+                      <div class="w-[11.18%] text-center py-0.5 border-r border-sky-200">19 мм</div>
+                      <div class="w-[45.88%] text-center py-0.5 font-bold">78 мм (7,8 см)</div>
+                    </div>
+
+                    <!-- Таблиця з 3 стовпців -->
+                    <div id="gridTableBox" class="flex items-stretch">
+                      <!-- Стовпець 1: 73 мм (42.94% від 170 мм) -->
+                      <div id="colLeft" class="w-[42.94%] p-2.5 border border-dashed border-sky-400 min-h-[210px] flex flex-col justify-between transition-colors">
+                        <!-- Порожній стан на Кроці 2 -->
+                        <div id="colLeftEmptyHint" class="text-[11px] text-sky-600/80 italic text-center my-auto py-8">
+                          Стовпець 1 (7,3 см)<br/>Зона постійних реквізитів компанії
+                        </div>
+
+                        <!-- Крок 3+: Логотип та постійні реквізити (02, 04, 05, 06, 08) -->
+                        <div id="companyRequisitesBlock" class="hidden animate-doc-block doc-times text-slate-900 space-y-1.5">
+                          <!-- 02 Емблема -->
+                          <div class="flex items-center gap-2">
+                            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#0F3D6E] to-[#0284C7] text-white flex items-center justify-center shadow-2xs shrink-0" title="Реквізит 02: Емблема (висота ≤ 17 мм)">
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="26" height="26">
+                                <path d="M32 36 L60 88 L88 36" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M47 36 L60 61 L73 36" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="60" cy="24" r="6" fill="#FACC15"/>
+                              </svg>
+                            </div>
+                            <span class="req-badge text-[9px] font-sans font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">02 Емблема</span>
+                          </div>
+
+                          <!-- 04 Найменування юридичної особи -->
+                          <div class="relative group">
+                            <span class="req-badge inline-block text-[9px] font-sans font-bold px-1 rounded bg-blue-100 text-blue-800 mb-0.5">04 Найменування</span>
+                            <p class="text-[11px] font-bold uppercase leading-tight tracking-tight">
+                              ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ВІКТОРІЯ»
+                            </p>
+                          </div>
+
+                          <!-- 05 Структурний підрозділ -->
+                          <div>
+                            <span class="req-badge inline-block text-[9px] font-sans font-bold px-1 rounded bg-blue-100 text-blue-800 mb-0.5">05 Підрозділ</span>
+                            <p class="text-[10.5px] font-bold leading-tight">
+                              Відділ інформаційних технологій
+                            </p>
+                          </div>
+
+                          <!-- 06 Довідкові дані -->
+                          <div>
+                            <span class="req-badge inline-block text-[9px] font-sans font-bold px-1 rounded bg-blue-100 text-blue-800 mb-0.5">06 Довідкові дані</span>
+                            <p class="text-[9.5px] leading-snug text-slate-800">
+                              вул. Соборна, буд. 15, офіс 4, м. Харків, 61000,<br/>
+                              тел. (057) 712 34 56, e-mail: info@viktoria.ua,<br/>
+                              web: viktoria.ua
+                            </p>
+                          </div>
+
+                          <!-- 08 Код ЄДРПОУ -->
+                          <div>
+                            <span class="req-badge inline-block text-[9px] font-sans font-bold px-1 rounded bg-blue-100 text-blue-800 mb-0.5">08 ЄДРПОУ</span>
+                            <p class="text-[9.5px] font-semibold">
+                              Код ЄДРПОУ 12345678
+                            </p>
+                          </div>
+                        </div>
+
+                        <!-- Крок 4+: Обмежувальні позначки 10, 11, 12 -->
+                        <div id="dateRegBlock" class="hidden animate-doc-block doc-times text-slate-900 pt-3 mt-2 space-y-1">
+                          <div class="flex flex-wrap gap-1 mb-0.5">
+                            <span class="req-badge text-[9px] font-sans font-bold px-1 rounded bg-amber-100 text-amber-800">10 Дата</span>
+                            <span class="req-badge text-[9px] font-sans font-bold px-1 rounded bg-amber-100 text-amber-800">11 Індекс</span>
+                            <span class="req-badge text-[9px] font-sans font-bold px-1 rounded bg-amber-100 text-amber-800">12 Посилання</span>
+                          </div>
+                          <p class="text-[10.5px]">Дата ____________ № ____________</p>
+                          <p class="text-[10.5px]">На № ____________ від ____________</p>
+                        </div>
+                      </div>
+
+                      <!-- Стовпець 2: 19 мм інтервал (11.18% від 170 мм) -->
+                      <div id="colMiddle" class="w-[11.18%] border-y border-dashed border-sky-300 bg-sky-50/20 flex items-center justify-center">
+                        <span class="text-[9px] font-mono text-sky-500 [writing-mode:vertical-rl] rotate-180 select-none">інтервал</span>
+                      </div>
+
+                      <!-- Стовпець 3: 78 мм (45.88% від 170 мм, починається на 90 мм від лівого поля) -->
+                      <div id="colRight" class="w-[45.88%] p-2.5 border border-dashed border-sky-400 flex flex-col justify-between transition-colors">
+                        <!-- Порожній стан до Кроку 5 -->
+                        <div id="colRightEmptyHint" class="text-[11px] text-sky-600/80 italic text-center my-auto py-8">
+                          Стовпець 3 (7,8 см)<br/>Відступ 90 мм від лівого поля<br/>(Зона для реквізиту 15 «Адресат»)
+                        </div>
+
+                        <!-- Крок 5+: Зона адресата (15) -->
+                        <div id="addresseeBlock" class="hidden animate-doc-block doc-times text-slate-900 mt-10">
+                          <span class="req-badge inline-block text-[9px] font-sans font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 mb-1">
+                            15 Адресат (від 90 мм)
+                          </span>
+                          <p class="text-[11px] leading-snug">
+                            Директору ТОВ «Інновація Плюс»<br/>
+                            Олегу ПЕТРЕНКУ<br/>
+                            вул. Наукова, буд. 24,<br/>
+                            м. Київ, 03056
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Крок 4+: Заголовок до тексту (19) під таблицею -->
+                    <div id="subjectBlock" class="hidden animate-doc-block doc-times px-2.5 pt-4">
+                      <div class="w-[42.94%]">
+                        <span class="req-badge inline-block text-[9px] font-sans font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 mb-0.5">
+                          19 Заголовок до тексту (0 мм)
+                        </span>
+                        <p class="text-[11px] font-bold leading-snug text-slate-900">
+                          Про надання комерційної пропозиції щодо впровадження СЕД
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Імітація вільного місця для основного тексту (20) -->
+                    <div id="bodyTextPlaceholder" class="hidden animate-doc-block px-2.5 pt-6 pb-4">
+                      <div class="border border-dashed border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-[10px] font-sans font-semibold text-slate-400 mb-2 flex items-center justify-between">
+                          <span>20 Зона основного тексту листа (абзацний відступ 10 мм, шрифт Times New Roman 12–14 пт)</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          <div class="h-2 bg-slate-200/80 rounded w-11/12 ml-4"></div>
+                          <div class="h-2 bg-slate-200/80 rounded w-full"></div>
+                          <div class="h-2 bg-slate-200/80 rounded w-10/12"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Крок 6: Бейдж збереженого файлу .ott -->
+                <div id="templateSavedBanner" class="hidden animate-doc-block m-3 p-3 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono text-xs font-extrabold shrink-0">
+                      .ott
+                    </div>
+                    <div>
+                      <div class="text-xs font-extrabold text-emerald-950">
+                        Шаблон збережено: ДО-04-10В-Школяр-Іван.ott
+                      </div>
+                      <div class="text-[11px] text-emerald-800">
+                        При відкритті створюється копія «Без імені 1», а вихідний макет захищено від змін.
+                      </div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-shield-check text-emerald-600 text-xl"></i>
+                </div>
+              </div>
+
+              <!-- Праве поле 10 мм (4.76% від 210 мм) -->
+              <div id="marginRightCol" class="w-[4.76%] bg-rose-50/60 border-l border-dashed border-rose-300 flex items-center justify-center select-none transition-opacity">
+                <span class="text-[9px] font-mono font-bold text-rose-700 [writing-mode:vertical-rl]">
+                  Праве: 10 мм
+                </span>
+              </div>
+            </div>
+
+            <!-- Нижнє поле 20 мм -->
+            <div id="marginBottomBanner" class="h-11 bg-amber-50/60 border-t border-dashed border-amber-300 flex items-center justify-center text-[11px] font-mono text-amber-700 select-none transition-opacity">
+              <span>↓ Нижнє поле (берег): 20 мм ↓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальне вікно чекліста самоперевірки -->
+  <div id="checklistModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden animate-doc-block">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-emerald-400"></i>
+          <h3 class="font-bold text-base">Чекліст самоперевірки (Варіант А)</h3>
+        </div>
+        <button onclick="toggleChecklistModal(false)" class="text-slate-400 hover:text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Позначте пункти, які ви вже виконали та перевірили у своєму файлі шаблону <strong>.ott</strong> перед здачею роботи вчителю:
+        </p>
+
+        <div id="modalCriteriaContainer" class="space-y-2.5"></div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between text-sm mb-1.5">
+            <span class="font-semibold text-slate-700">Загальна готовність шаблону:</span>
+            <span id="modalTotalPercent" class="text-lg font-extrabold text-blue-600">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-4">
+            <div id="modalProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="resetProgress()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition cursor-pointer">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span>Оновити</span>
+            </button>
+            <button onclick="toggleChecklistModal(false)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition cursor-pointer">
+              Готово
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Дані 6 кроків практичної роботи ДО-04 (Варіант А)
+    const STEPS = [
+      {
+        id: 1,
+        shortTitle: "Сторінка A4 і береги",
+        title: "Крок 1. Створення документа та налаштування сторінки A4 і берегів",
+        tagBadge: "Параметри сторінки",
+        summary: "Задаємо стандартний формат аркуша A4 та точні розміри берегів (полів) згідно з п. 6.1–6.2 ДСТУ 4163:2020.",
+        menuPath: "Формат → Стиль сторінки... → вкладка «Сторінка»",
+        actions: [
+          "Відкрийте LibreOffice Writer та створіть новий текстовий документ.",
+          "Перейдіть у меню <strong>Формат → Стиль сторінки...</strong> та відкрийте вкладку <strong>«Сторінка»</strong>.",
+          "У блоці «Формат паперу» оберіть <strong>A4</strong> (Ширина: 21,00 см, Висота: 29,70 см), орієнтація — <strong>Книжкова</strong>.",
+          "У блоці «Поля» встановіть: <strong>Ліве — 3,00 см (30 мм)</strong>, <strong>Праве — 1,00 см (10 мм)</strong>, <strong>Верхнє — 2,00 см (20 мм)</strong>, <strong>Нижнє — 2,00 см (20 мм)</strong>. Натисніть «Гаразд»."
+        ],
+        sampleTitle: "",
+        sampleText: "",
+        tip: "Ліве поле 30 мм передбачено стандартом для підшивання паперових документів у швидкозшивач без перекриття тексту. Ширина робочої зони становить рівно 170 мм (17,0 см).",
+        criteriaIndex: 0
+      },
+      {
+        id: 2,
+        shortTitle: "Невидима сітка",
+        title: "Крок 2. Побудова невидимої конструкційної сітки (73 / 19 / 78 мм)",
+        tagBadge: "Конструкційна сітка",
+        summary: "Створюємо конструкційну сітку кутового бланка (Додаток А.1 до ДСТУ 4163:2020) за допомогою таблиці без видимих меж.",
+        menuPath: "Таблиця → Вставити таблицю... (Ctrl+F12) • Перегляд → Границі",
+        actions: [
+          "Вставте таблицю на <strong>3 стовпці</strong> та <strong>1 рядок</strong> (стиль — «Без стилю»).",
+          "Відкрийте <strong>Таблиця → Властивості... → вкладка «Стовпці»</strong> та встановіть точну ширину: <strong>Стовпець 1 = 7,30 см</strong>, <strong>Стовпець 2 = 1,90 см</strong>, <strong>Стовпець 3 = 7,80 см</strong> (сума = 17,00 см).",
+          "На вкладці <strong>«Рамка»</strong> у блоці «Налаштування» натисніть кнопку <strong>«Без рамок»</strong> (або оберіть стиль лінії <strong>«Немає»</strong>), адже п. 6.7 ДСТУ 4163:2020 забороняє підкреслювати або обводити реквізити бланка.",
+          "У верхньому меню увімкніть <strong>Перегляд → Границі</strong>, щоб бачити допоміжні сірі лінії комірок на екрані під час верстки (під час друку вони не відображатимуться)."
+        ],
+        sampleTitle: "",
+        sampleText: "",
+        tip: "Середній стовпець 1,9 см зміщує початок третього стовпця рівно на 90 мм від лівого поля — саме там має починатися реквізит «Адресат». Якщо лінії комірок зникли, перевірте прапорець «Перегляд → Границі».",
+        criteriaIndex: 2
+      },
+      {
+        id: 3,
+        shortTitle: "Реквізити компанії",
+        title: "Крок 3. Вставка логотипа (02) та постійних реквізитів IT-компанії (04, 05, 06, 08)",
+        tagBadge: "Постійні реквізити",
+        summary: "Завантажуємо емблему компанії та заповнюємо перший (лівий) стовпець таблиці шириною 7,3 см постійними реквізитами організації.",
+        menuPath: "Вставка → Зображення... • Формат → Символ...",
+        actions: [
+          "Завантажте готовий логотип IT-компанії (кнопка <strong>PNG</strong> або <strong>SVG</strong> нижче) та вставте його у лівий стовпець через <strong>Вставка → Зображення...</strong> (реквізит <strong>02</strong>). Встановіть висоту не більше <strong>1,7 см (17 мм)</strong>.",
+          "Нижче введіть найменування юридичної особи (<strong>04</strong>) ВЕЛИКИМИ ЛІТЕРАМИ напівжирним шрифтом.",
+          "Додайте найменування структурного підрозділу (<strong>05</strong>), довідкові дані (<strong>06</strong>: вулиця, будинок, місто, індекс у кінці, телефон із кодом у дужках, e-mail, сайт) та 8-значний код ЄДРПОУ (<strong>08</strong>).",
+          "Вирівняйте реквізити в комірці прапоровим способом (по лівому краю без абзацного відступу)."
+        ],
+        sampleTitle: "Зразок тексту реквізитів для вставки:",
+        sampleText: "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ВІКТОРІЯ»\nВідділ інформаційних технологій\nвул. Соборна, буд. 15, офіс 4, м. Харків, 61000,\nтел. (057) 712 34 56, e-mail: info@viktoria.ua,\nweb: viktoria.ua\nКод ЄДРПОУ 12345678",
+        tip: "За п. 5.2 ДСТУ 4163:2020 емблема (логотип) не може замінювати текстову назву компанії, а на бланку листа слово «ЛИСТ» ніколи не пишуть!",
+        criteriaIndex: 1
+      },
+      {
+        id: 4,
+        shortTitle: "Позначки 10, 11, 12, 19",
+        title: "Крок 4. Оформлення обмежувальних позначок для дати, номера (10, 11, 12) та заголовка (19)",
+        tagBadge: "Змінні реквізити",
+        summary: "Додаємо обмежувальні позначки для змінних реквізитів у лівому стовпці та місце для заголовка до тексту під таблицею.",
+        menuPath: "Вставка → Поле → Більше полів... (Ctrl+F2)",
+        actions: [
+          "У нижній частині лівого стовпця (7,3 см) відступіть 1,5 інтервалу та додайте рядки для реквізитів <strong>10</strong> (Дата), <strong>11</strong> (Реєстраційний індекс) та <strong>12</strong> (Посилання на вхідний документ).",
+          "Використовуйте нижнє підкреслення однакової довжини або поля вводу LibreOffice (<strong>Вставка → Поле → Більше полів → Функції → Поле вводу</strong>).",
+          "Вийдіть із таблиці нижче (натисніть клавішу ↓ під таблицею), відступіть 1,5–2 інтервали та від межі лівого поля (0 мм) оформіть місце для реквізиту <strong>19 «Заголовок до тексту»</strong> (ширина рядка — до 73 мм)."
+        ],
+        sampleTitle: "Зразок тексту реквізитів для вставки:",
+        sampleText: "Дата ____________ № ____________\nНа № ____________ від ____________\n\nПро надання комерційної пропозиції щодо впровадження СЕД",
+        tip: "Щоб підкреслення для дати та номера не розривалися при перенесенні рядка, між словами «Дата», «№», «від» та лініями ставте нерозривний пробіл (Ctrl + Shift + Пробіл).",
+        criteriaIndex: 1
+      },
+      {
+        id: 5,
+        shortTitle: "Зона адресата (15)",
+        title: "Крок 5. Розміщення зони адресата (15) від 90 мм та перевірка вимог ДСТУ",
+        tagBadge: "Зона адресата",
+        summary: "Оформлюємо зразок-підказку для реквізиту «Адресат» у правому стовпці (7,8 см) на відстані 90 мм від лівого поля.",
+        menuPath: "Таблиця → Властивості... → Внутрішні відступи комірки",
+        actions: [
+          "Перейдіть у третій (правий) стовпець таблиці шириною <strong>7,8 см</strong>.",
+          "Переконайтеся, що ліва межа третього стовпця знаходиться на позначці <strong>90 мм</strong> на горизонтальній лінійці (за потреби відкоригуйте ширину середнього стовпця-інтервалу або лівий відступ комірки).",
+          "Введіть шаблонний зразок для реквізиту <strong>15 «Адресат»</strong> (посада в давальному відмінку, Власне ім'я та ПРІЗВИЩЕ великими літерами, поштова адреса).",
+          "Перевірте, що під усією шапкою бланка <strong>немає суцільної горизонтальної лінії</strong> (заборона п. 6.7 ДСТУ 4163:2020)."
+        ],
+        sampleTitle: "Зразок тексту реквізитів для вставки:",
+        sampleText: "Директору ТОВ «Інновація Плюс»\nОлегу ПЕТРЕНКУ\nвул. Наукова, буд. 24, м. Київ, 03056",
+        tip: "Натисніть кнопку «Режим друку (PDF)» над макетом праворуч, щоб побачити, як виглядатиме чистий аркуш без пунктирної сітки таблиці!",
+        criteriaIndex: 2
+      },
+      {
+        id: 6,
+        shortTitle: "Шрифти та збереження .ott",
+        title: "Крок 6. Налаштування шрифтів Times New Roman і збереження у форматі шаблону .ott",
+        tagBadge: "Експорт у .ott",
+        summary: "Уніфікуємо гарнітуру й розміри шрифтів за розділом 7 ДСТУ 4163:2020 та зберігаємо файл як захищений шаблон .ott.",
+        menuPath: "Файл → Шаблони → Зберегти як шаблон... або Зберегти як... (.ott)",
+        actions: [
+          "Встановіть гарнітуру <strong>Times New Roman</strong> для всіх елементів документа (п. 7.2 ДСТУ 4163:2020).",
+          "Перевірте кегль шрифту: найменування компанії та основний текст — <strong>12–14 пт</strong>; довідкові дані (06) та код ЄДРПОУ (08) — <strong>8–12 пт</strong>; міжрядковий інтервал у багаторядкових реквізитах — <strong>1,0</strong>.",
+          "Виконайте команду <strong>Файл → Зберегти як...</strong>, у полі «Тип файлу» обов'язково оберіть <strong>Шаблон тексту ODF (.ott)</strong> та назвіть файл за зразком <code>ДО-04-10В-Школяр-Іван.ott</code> (вкажіть свій клас, прізвище та ім'я).",
+          "Закрийте документ і двічі клацніть по збереженому файлу <code>.ott</code>: має відкритися новий документ <em>«Без імені 1»</em>, а сам шаблон залишиться недоторканим!"
+        ],
+        sampleTitle: "Шаблон імені файлу (замініть на свій клас, прізвище та ім'я):",
+        sampleText: "ДО-04-10В-Школяр-Іван",
+        tip: "Якщо зберегти файл як звичайний .odt замість .ott, під час створення першого ж листа користувач випадково перезапише еталонний бланк!",
+        criteriaIndex: 3
+      }
+    ];
+
+    // 4 контрольні етапи готовності шаблону (кожний дає 25% до 100%)
+    const CRITERIA = [
+      {
+        id: 0,
+        weight: 25,
+        short: "Береги сторінки (30/10/20/20 мм)",
+        full: "Точне налаштування формату A4 та берегів: ліве — 30 мм, праве — 10 мм, верхнє і нижнє — 20 мм.",
+        checked: false
+      },
+      {
+        id: 1,
+        weight: 25,
+        short: "Реквізити 02, 04, 05, 06, 08 та позначки",
+        full: "Наявність і коректний зміст усіх обов'язкових постійних реквізитів (02, 04, 05, 06, 08) та позначок (10, 11, 12, 15, 19), відсутність слова «ЛИСТ».",
+        checked: false
+      },
+      {
+        id: 2,
+        weight: 25,
+        short: "Зони 73/19/78 мм і відступ 90 мм",
+        full: "Дотримання меж зон конструкційної сітки (73 мм / 19 мм / 78 мм), відступу адресата 90 мм та відсутність суцільних ліній-підкреслень.",
+        checked: false
+      },
+      {
+        id: 3,
+        weight: 25,
+        short: "Шрифт Times New Roman і формат .ott",
+        full: "Налаштування гарнітури Times New Roman (12–14 пт, 8–12 пт для довідкових даних), інтервалів та збереження у форматі шаблону .ott.",
+        checked: false
+      }
+    ];
+
+    let currentStepIndex = 0;
+    let showGrid = true;
+    let printMode = false;
+
+    // Ініціалізація інтерфейсу
+    function init() {
+      renderStepNav();
+      renderMiniCriteria();
+      renderModalCriteria();
+      updateStepUI();
+      updateScoreUI();
+    }
+
+    // Рендер верхньої панелі 6 кроків
+    function renderStepNav() {
+      const nav = document.getElementById("stepNavList");
+      if (!nav) return;
+      nav.innerHTML = STEPS.map((step, idx) => {
+        const isActive = idx === currentStepIndex;
+        const isDone = CRITERIA[step.criteriaIndex].checked;
+        return `
+          <li>
+            <button
+              onclick="goToStep(${idx})"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                isActive
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : isDone
+                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }"
+            >
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold ${
+                isActive
+                  ? "bg-white text-blue-700"
+                  : isDone
+                  ? "bg-emerald-600 text-white"
+                  : "bg-white text-slate-700"
+              }">
+                ${isDone ? '<i class="fa-solid fa-check text-[10px]"></i>' : step.id}
+              </span>
+              <span>${step.shortTitle}</span>
+            </button>
+          </li>
+        `;
+      }).join("");
+    }
+
+    // Перехід до конкретного кроку
+    function goToStep(index) {
+      if (index < 0 || index >= STEPS.length) return;
+      currentStepIndex = index;
+      renderStepNav();
+      updateStepUI();
+    }
+
+    function changeStep(delta) {
+      goToStep(currentStepIndex + delta);
+    }
+
+    // Обробка натискання кнопки «Далі» / «Завершити та перевірити»
+    function handleNextAction() {
+      if (currentStepIndex < STEPS.length - 1) {
+        changeStep(1);
+      } else {
+        toggleChecklistModal(true);
+      }
+    }
+
+    // Оновлення лівої та правої панелей відповідно до кроку
+    function updateStepUI() {
+      const step = STEPS[currentStepIndex];
+
+      document.getElementById("stepBadge").textContent = `Крок ${step.id} із ${STEPS.length}`;
+      document.getElementById("stepTitle").textContent = step.title;
+      document.getElementById("stepTagBadge").textContent = step.tagBadge;
+      document.getElementById("stepSummary").textContent = step.summary;
+      document.getElementById("stepMenuPath").textContent = step.menuPath;
+      document.getElementById("stepTipText").textContent = step.tip;
+
+      const actionsEl = document.getElementById("stepActions");
+      actionsEl.innerHTML = step.actions
+        .map(
+          (act, i) => `
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5">${i + 1}</span>
+            <span class="leading-relaxed">${act}</span>
+          </li>`
+        )
+        .join("");
+
+      const logoBox = document.getElementById("logoDownloadContainer");
+      if (step.id === 3) {
+        logoBox.classList.remove("hidden");
+      } else {
+        logoBox.classList.add("hidden");
+      }
+
+      const copyBox = document.getElementById("sampleCopyContainer");
+      if (step.sampleText) {
+        copyBox.classList.remove("hidden");
+        document.getElementById("sampleCopyTitle").textContent = step.sampleTitle;
+        document.getElementById("sampleCopyText").textContent = step.sampleText;
+        document.getElementById("copyBtnLabel").textContent = "Скопіювати";
+      } else {
+        copyBox.classList.add("hidden");
+      }
+
+      document.getElementById("prevBtn").disabled = currentStepIndex === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      const nextBtnIcon = document.getElementById("nextBtnIcon");
+      if (currentStepIndex === STEPS.length - 1) {
+        nextBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm cursor-pointer";
+        document.getElementById("nextBtnLabel").textContent = "Завершити та перевірити";
+        nextBtnIcon.className = "fa-solid fa-list-check";
+      } else {
+        nextBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm cursor-pointer";
+        document.getElementById("nextBtnLabel").textContent = "Далі";
+        nextBtnIcon.className = "fa-solid fa-arrow-right";
+      }
+
+      const criterion = CRITERIA[step.criteriaIndex];
+      const markBtn = document.getElementById("markStepDoneBtn");
+      if (criterion.checked) {
+        markBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold transition cursor-pointer";
+        markBtn.innerHTML = '<i class="fa-solid fa-square-check text-emerald-600"></i><span>Крок виконано</span>';
+      } else {
+        markBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer";
+        markBtn.innerHTML = '<i class="fa-regular fa-square"></i><span>Позначити крок виконаним</span>';
+      }
+
+      updatePreviewState(step.id);
+    }
+
+    // Візуалізація стану документа на кожному з 6 кроків
+    function updatePreviewState(stepId) {
+      const stateTitles = {
+        1: "Налаштовані поля 30/10/20/20 мм",
+        2: "Конструкційна сітка 73 / 19 / 78 мм",
+        3: "Додано логотип і постійні реквізити (02–08)",
+        4: "Додано позначки дати/номера (10–12) і заголовок (19)",
+        5: "Оформлено зону адресата (15) від 90 мм",
+        6: "Збережено у форматі шаблону (.ott)"
+      };
+
+      document.getElementById("previewStepNum").textContent = stepId;
+      document.getElementById("previewStateTitle").textContent = stateTitles[stepId] || "";
+
+      const windowTitle = document.getElementById("windowFileName");
+      windowTitle.textContent = stepId === 6
+        ? "ДО-04-10В-Школяр-Іван.ott — LibreOffice Writer"
+        : "Без імені 1 — LibreOffice Writer";
+
+      document.getElementById("step1Placeholder").classList.toggle("hidden", stepId >= 2);
+      document.getElementById("templateTableWrapper").classList.toggle("hidden", stepId < 2);
+
+      document.getElementById("colLeftEmptyHint").classList.toggle("hidden", stepId >= 3);
+      document.getElementById("companyRequisitesBlock").classList.toggle("hidden", stepId < 3);
+
+      document.getElementById("dateRegBlock").classList.toggle("hidden", stepId < 4);
+      document.getElementById("subjectBlock").classList.toggle("hidden", stepId < 4);
+      document.getElementById("bodyTextPlaceholder").classList.toggle("hidden", stepId < 4);
+
+      document.getElementById("colRightEmptyHint").classList.toggle("hidden", stepId >= 5);
+      document.getElementById("addresseeBlock").classList.toggle("hidden", stepId < 5);
+
+      document.getElementById("templateSavedBanner").classList.toggle("hidden", stepId < 6);
+    }
+
+    // Позначення виконання поточного етапу
+    function toggleCurrentStepCriterion() {
+      const idx = STEPS[currentStepIndex].criteriaIndex;
+      CRITERIA[idx].checked = !CRITERIA[idx].checked;
+      syncAllUI();
+    }
+
+    function toggleCriterionByIndex(idx) {
+      CRITERIA[idx].checked = !CRITERIA[idx].checked;
+      syncAllUI();
+    }
+
+    function syncAllUI() {
+      renderStepNav();
+      renderMiniCriteria();
+      renderModalCriteria();
+      updateStepUI();
+      updateScoreUI();
+    }
+
+    // Скидання всього прогресу та повернення на Крок 1
+    function resetProgress() {
+      CRITERIA.forEach(c => {
+        c.checked = false;
+      });
+      currentStepIndex = 0;
+
+      if (printMode) {
+        togglePrintMode();
+      }
+      if (!showGrid) {
+        toggleGridVisibility();
+      }
+
+      syncAllUI();
+    }
+
+    // Оновлення індикатора готовності (%)
+    function updateScoreUI() {
+      const doneCount = CRITERIA.filter(c => c.checked).length;
+      const percent = CRITERIA.reduce((acc, c) => acc + (c.checked ? c.weight : 0), 0);
+
+      document.getElementById("readinessPercent").textContent = `${percent}%`;
+      document.getElementById("readinessBar").style.width = `${percent}%`;
+      document.getElementById("criteriaProgressText").textContent = `${percent}% (${doneCount} / ${CRITERIA.length} етапи)`;
+
+      const modalPercent = document.getElementById("modalTotalPercent");
+      const modalBar = document.getElementById("modalProgressBar");
+      if (modalPercent) modalPercent.textContent = `${percent}%`;
+      if (modalBar) modalBar.style.width = `${percent}%`;
+    }
+
+    // Рендер компактного списку 4 етапів готовності
+    function renderMiniCriteria() {
+      const container = document.getElementById("miniCriteriaList");
+      if (!container) return;
+      container.innerHTML = CRITERIA.map(
+        (c, idx) => `
+        <button
+          onclick="toggleCriterionByIndex(${idx})"
+          class="flex items-center gap-2 p-2 rounded-xl border text-left transition cursor-pointer ${
+            c.checked
+              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+              : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+          }"
+        >
+          <i class="${c.checked ? "fa-solid fa-square-check text-emerald-600" : "fa-regular fa-square text-slate-400"} text-sm shrink-0"></i>
+          <span class="font-semibold leading-snug">${c.short}</span>
+        </button>`
+      ).join("");
+    }
+
+    // Рендер пунктів у модальному вікні самоперевірки
+    function renderModalCriteria() {
+      const container = document.getElementById("modalCriteriaContainer");
+      if (!container) return;
+      container.innerHTML = CRITERIA.map(
+        (c, idx) => `
+        <label
+          onclick="toggleCriterionByIndex(${idx})"
+          class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+            c.checked
+              ? "bg-emerald-50/80 border-emerald-300 text-emerald-950"
+              : "bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100"
+          }"
+        >
+          <span class="mt-0.5 text-base">
+            <i class="${c.checked ? "fa-solid fa-square-check text-emerald-600" : "fa-regular fa-square text-slate-400"}"></i>
+          </span>
+          <div class="flex-1 text-xs leading-relaxed">
+            <div class="font-extrabold mb-0.5">${c.short} <span class="text-blue-600">(${c.weight}%)</span></div>
+            <div class="text-slate-600">${c.full}</div>
+          </div>
+        </label>`
+      ).join("");
+    }
+
+    // Відкриття/закриття модального вікна чекліста
+    function toggleChecklistModal(show) {
+      const modal = document.getElementById("checklistModal");
+      if (show) {
+        renderModalCriteria();
+        updateScoreUI();
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    // Перемикач видимості границь таблиці на прев'ю
+    function toggleGridVisibility() {
+      showGrid = !showGrid;
+      const btn = document.getElementById("toggleGridBtn");
+      const label = document.getElementById("gridBtnText");
+      const cols = [document.getElementById("colLeft"), document.getElementById("colMiddle"), document.getElementById("colRight")];
+
+      if (showGrid) {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-sky-50 text-sky-800 border-sky-200";
+        label.textContent = "Границі таблиці: УВІМК";
+        cols.forEach(el => el && el.classList.add("border-dashed"));
+        cols.forEach(el => el && el.classList.remove("border-transparent"));
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-slate-50 text-slate-600 border-slate-200";
+        label.textContent = "Границі таблиці: ВИМК";
+        cols.forEach(el => el && el.classList.remove("border-dashed"));
+        cols.forEach(el => el && el.classList.add("border-transparent"));
+      }
+    }
+
+    // Перемикач режиму друку (PDF)
+    function togglePrintMode() {
+      printMode = !printMode;
+      const btn = document.getElementById("togglePrintModeBtn");
+      const label = document.getElementById("printBtnText");
+
+      const serviceEls = [
+        document.getElementById("marginTopBanner"),
+        document.getElementById("marginBottomBanner"),
+        document.getElementById("marginLeftCol"),
+        document.getElementById("marginRightCol"),
+        document.getElementById("tableDimensionsBar")
+      ];
+
+      document.querySelectorAll(".req-badge").forEach(b => b.classList.toggle("hidden", printMode));
+
+      if (printMode) {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-blue-600 text-white border-blue-600";
+        label.textContent = "Вийти з режиму друку";
+        serviceEls.forEach(el => el && el.classList.add("opacity-0"));
+        [document.getElementById("colLeft"), document.getElementById("colMiddle"), document.getElementById("colRight")].forEach(el => {
+          if (el) {
+            el.classList.remove("border-dashed");
+            el.classList.add("border-transparent");
+          }
+        });
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+        label.textContent = "Режим друку (PDF)";
+        serviceEls.forEach(el => el && el.classList.remove("opacity-0"));
+        if (showGrid) {
+          [document.getElementById("colLeft"), document.getElementById("colMiddle"), document.getElementById("colRight")].forEach(el => {
+            if (el) {
+              el.classList.add("border-dashed");
+              el.classList.remove("border-transparent");
+            }
+          });
+        }
+      }
+    }
+
+    // Копіювання зразка тексту в буфер обміну (через textarea + execCommand для сумісності з iFrame)
+    function copySampleText() {
+      const text = document.getElementById("sampleCopyText").textContent;
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        document.getElementById("copyBtnLabel").textContent = "Скопійовано!";
+        setTimeout(() => {
+          document.getElementById("copyBtnLabel").textContent = "Скопіювати";
+        }, 2000);
+      } catch (err) {
+        document.getElementById("copyBtnLabel").textContent = "Помилка";
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // Завантаження логотипа у форматі SVG
+    function downloadLogoSVG() {
+      const svgEl = document.getElementById("companyLogoSvg");
+      const serializer = new XMLSerializer();
+      const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svgEl);
+      const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Logo_TOV_Viktoria.svg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Завантаження логотипа у форматі PNG (240x240 px)
+    function downloadLogoPNG() {
+      const svgEl = document.getElementById("companyLogoSvg");
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const img = new Image();
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = 240;
+        canvas.height = 240;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 240, 240);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob(function (pngBlob) {
+          const pngUrl = URL.createObjectURL(pngBlob);
+          const a = document.createElement("a");
+          a.href = pngUrl;
+          a.download = "Logo_TOV_Viktoria.png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(pngUrl);
+        }, "image/png");
+      };
+      img.src = url;
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
